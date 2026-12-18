@@ -57,7 +57,11 @@ export function useAksiItem(o: {
 
       {lihat && (
         <Penampil item={lihat} daftar={o.daftar} t={o.t} onPilih={aturLihat} onTutup={() => aturLihat(null)}
-          onMenu={() => aturMenu(lihat)} />
+          onMenu={() => aturMenu(lihat)}
+          aksi={{
+            bagikan: boleh(o.peran(lihat), "pemilik") ? () => aturBagi(lihat) : undefined,
+            hapus: boleh(o.peran(lihat), "edit") && lihat.id !== o.akarTautan ? () => aturHapus(lihat) : undefined,
+          }} />
       )}
 
       <DialogNama buka={!!ganti} judul="Ganti nama" awal={ganti?.nama ?? ""} tombol="Simpan" onTutup={() => aturGanti(null)}

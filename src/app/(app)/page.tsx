@@ -27,7 +27,7 @@ export default function HalamanBeranda() {
   const router = useRouter();
   const saya = useSaya();
   const kini = useKini();
-  const { data, galat } = useData<Beranda>("/api/beranda");
+  const { data, galat } = useData<Beranda>(saya.harusGanti ? null : "/api/beranda");
   const aksi = useAksiItem({ daftar: [...(data?.folder ?? []), ...(data?.terbaru ?? [])], peran: () => "pemilik", folderHref: (id) => `/folder/${id}` });
 
   return (

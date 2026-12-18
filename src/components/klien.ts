@@ -19,7 +19,8 @@ export async function api<T = unknown>(url: string, opsi: { metode?: string; jso
   });
   const data = await r.json().catch(() => null);
   if (!r.ok) {
-    if (r.status === 401 && !url.includes("t=")) window.location.assign("/masuk");
+    // sesi habis → ke halaman masuk; kecuali tamu (t=) dan percobaan masuk itu sendiri (password salah = 401)
+    if (r.status === 401 && !url.includes("t=") && !url.startsWith("/api/masuk")) window.location.assign("/masuk");
     throw new GalatApi(r.status, (data as { galat?: string } | null)?.galat ?? "Gagal terhubung. Coba lagi.");
   }
   return data as T;

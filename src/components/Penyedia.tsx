@@ -4,7 +4,7 @@ import { createContext, useContext, useState } from "react";
 import { PenyediaToast } from "./Lembar";
 import { PenyediaUnggah } from "./Unggahan";
 
-export type Saya = { nama: string; email: string };
+export type Saya = { nama: string; email: string; /** masih memakai password awal: data belum boleh dimuat */ harusGanti?: boolean };
 type FolderAktif = { id: string | null; bisaTambah: boolean };
 
 const CtxSaya = createContext<Saya>({ nama: "", email: "" });

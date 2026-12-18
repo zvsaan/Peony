@@ -1,7 +1,7 @@
 "use client";
-// Tampilan satu item, mengikuti komponen Navo: baris di dalam satu kartu (jd-daftar) dan kartu putih untuk grid.
+// Tampilan satu item, mengikuti komponen Navo: baris di dalam satu kartu (jd-daftar), dan ubin abu-abu untuk grid (folder & file sama).
 // Ikon: folder dua warna, file = ubin warna solid dengan glyph putih (seperti contoh), atau thumbnail.
-import { jenisFile, ukuranTeks, waktuRelatif, type JenisFile } from "@/lib/format";
+import { jenisFile, pisahEkstensi, ukuranTeks, waktuRelatif, type JenisFile } from "@/lib/format";
 import { denganToken, useKini, type ItemKlien } from "./klien";
 import Ikon from "./Ikon";
 
@@ -84,11 +84,12 @@ export function KartuFolder({ item, onBuka, onMenu }: { item: ItemKlien; onBuka:
   );
 }
 
-/** Kartu putih untuk tampilan grid: gambar/ikon di atas, nama + keterangan + menu di bawah. */
+/** Ubin grid untuk file: gambar/ikon di atas, nama (tanpa ekstensi, supaya tidak terpotong jelek) + "JPG · ukuran" + menu ⋮. */
 export function KartuItem({ item, t, onBuka, onMenu }: { item: ItemKlien; t?: string | null; onBuka: () => void; onMenu?: () => void }) {
   const folder = item.jenis === "folder";
   const j = folder ? null : jenisFile(item.mime, item.nama);
   const w = folder ? warnaFolder(item.nama) : WARNA_JENIS[j!];
+  const [dasar, ext] = folder ? [item.nama, ""] : pisahEkstensi(item.nama);
   return (
     <div className="kartu-item">
       <button type="button" className="kartu-item-buka" onClick={onBuka}>
@@ -101,11 +102,11 @@ export function KartuItem({ item, t, onBuka, onMenu }: { item: ItemKlien; t?: st
           {item.thumb && j === "video" && <TandaPutar />}
         </span>
         <span className="kartu-item-teks">
-          <b>{item.nama}</b>
-          <small>{folder ? `${item.isi?.jumlah ?? 0} file · ${ukuranTeks(item.isi?.ukuran ?? 0)}` : ukuranTeks(item.ukuran)}</small>
+          <b title={item.nama}>{dasar}</b>
+          <small>{folder ? `${item.isi?.jumlah ?? 0} file · ${ukuranTeks(item.isi?.ukuran ?? 0)}` : `${ext ? `${ext.slice(1).toUpperCase()} · ` : ""}${ukuranTeks(item.ukuran)}`}</small>
         </span>
       </button>
-      {onMenu && <button type="button" className="kartu-item-menu" onClick={onMenu} aria-label={`Menu ${item.nama}`}><Ikon nama="titik" ukuran={20} /></button>}
+      {onMenu && <button type="button" className="kartu-item-menu" onClick={onMenu} aria-label={`Menu ${item.nama}`}><Ikon nama="titikTegak" ukuran={20} /></button>}
     </div>
   );
 }

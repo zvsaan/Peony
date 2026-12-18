@@ -30,12 +30,23 @@ const JALUR: Record<string, React.ReactNode> = {
   orang: <><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></>,
   orangDua: <><circle cx="9" cy="8.5" r="3.3" /><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0" /><path d="M15.5 5.5a3.3 3.3 0 0 1 0 6.3M17.5 14a6.2 6.2 0 0 1 3.7 5.5" /></>,
   mata: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>,
+  mataTutup: <><path d="M9.9 5.8A9.5 9.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.2 7.6C3.9 9.2 2.5 12 2.5 12S6 18.5 12 18.5a9.3 9.3 0 0 0 4.4-1.1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17" /></>,
+  // panduan pasang aplikasi: ikon Bagikan Safari dan Tambah ke Layar Utama
+  bagikanIos: <><path d="M12 14.5v-11M8 7l4-3.5L16 7" /><path d="M8.5 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5" /></>,
+  tambahKotak: <><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8.5v7M8.5 12h7" /></>,
+  ponsel: <><rect x="6.5" y="2.5" width="11" height="19" rx="3" /><path d="M10.5 18.5h3" /></>,
   salin: <><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" /><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" /></>,
   roket: <><path d="M12 3c3 2 4.5 5.5 4.5 9l-1.5 3.5h-6L7.5 12c0-3.5 1.5-7 4.5-9z" /><circle cx="12" cy="9.5" r="1.6" /><path d="M9 15.5 6.5 18l.5-4M15 15.5l2.5 2.5-.5-4M10.5 18.5 12 21l1.5-2.5" /></>,
   awan: <><path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z" /><path d="M12 16v-5M9.8 13 12 10.8l2.2 2.2" /></>,
   grid: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></>,
   daftar: <><rect x="4" y="5" width="16" height="5.5" rx="2" /><rect x="4" y="13.5" width="16" height="5.5" rx="2" /></>,
   jam: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
+  // pemutar video
+  putar: <><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></>,
+  jeda: <><rect x="6.5" y="5.5" width="3.8" height="13" rx="1.2" fill="currentColor" stroke="none" /><rect x="13.7" y="5.5" width="3.8" height="13" rx="1.2" fill="currentColor" stroke="none" /></>,
+  suara: <><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></>,
+  bisu: <><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" /><path d="m16 9.5 5 5M21 9.5l-5 5" /></>,
+  layarPenuh: <><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15" /></>,
 };
 
 export type NamaIkon = keyof typeof JALUR;
