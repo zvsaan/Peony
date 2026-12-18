@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="18" fill="#ec5b93"/>
+  <rect width="64" height="64" rx="18" fill="#ec4f8e"/>
   <g transform="translate(32 33)">
     <circle r="12" fill="#ffffff"/>
     <circle cx="0" cy="-10.6" r="11.2" fill="#ffffff"/>
@@ -7,8 +7,8 @@
     <circle cx="6.23" cy="8.58" r="11.2" fill="#ffffff"/>
     <circle cx="-6.23" cy="8.58" r="11.2" fill="#ffffff"/>
     <circle cx="-10.08" cy="-3.28" r="11.2" fill="#ffffff"/>
-    <rect x="-7.4" y="-3.5" width="3.2" height="5.4" rx="1.6" fill="#ec5b93"/>
-    <rect x="4.2" y="-3.5" width="3.2" height="5.4" rx="1.6" fill="#ec5b93"/>
-    <path d="M -2.7 3.2 Q 0 5.7 2.7 3.2" stroke="#ec5b93" stroke-width="2.1" stroke-linecap="round"/>
+    <rect x="-7.4" y="-3.5" width="3.2" height="5.4" rx="1.6" fill="#ec4f8e"/>
+    <rect x="4.2" y="-3.5" width="3.2" height="5.4" rx="1.6" fill="#ec4f8e"/>
+    <path d="M -2.7 3.2 Q 0 5.7 2.7 3.2" stroke="#ec4f8e" stroke-width="2.1" stroke-linecap="round"/>
   </g>
 </svg>

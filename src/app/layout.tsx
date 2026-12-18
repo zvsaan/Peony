@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import DaftarSW from "@/components/DaftarSW";
+import SplashPeony from "@/components/SplashPeony";
 import "./globals.css";
 
 // font sama dengan Navo
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <DaftarSW />
+        <SplashPeony />
       </body>
     </html>
   );
