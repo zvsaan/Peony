@@ -1,31 +1,34 @@
 "use client";
-// Menu bawah: Beranda · Folder · [+] · Bersihkan · Pengaturan.
+// Menu bawah persis Navo: 4 menu, garis kecil di atas menu aktif. Tombol + bulat melayang di atasnya
+// hanya di Beranda, Folder, dan halaman jenis (mengunggah ke folder yang sedang dibuka).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Ikon, { type NamaIkon } from "./Ikon";
 import TombolTambah from "./TombolTambah";
 import { useFolderAktif } from "./Penyedia";
 
-const MENU: { href: string; label: string; ikon: NamaIkon }[][] = [
-  [{ href: "/", label: "Beranda", ikon: "beranda" }, { href: "/folder", label: "Folder", ikon: "folder" }],
-  [{ href: "/bersihkan", label: "Bersihkan", ikon: "bersih" }, { href: "/pengaturan", label: "Pengaturan", ikon: "pengaturan" }],
+const MENU: { href: string; label: string; ikon: NamaIkon; juga?: string[] }[] = [
+  { href: "/", label: "Beranda", ikon: "beranda", juga: ["/jenis", "/cari", "/bersihkan"] },
+  { href: "/folder", label: "Folder", ikon: "folder" },
+  { href: "/dibagikan", label: "Dibagikan", ikon: "orangDua" },
+  { href: "/pengaturan", label: "Akun", ikon: "orang", juga: ["/sampah"] },
 ];
 
 export default function NavBawah() {
   const jalan = usePathname();
   const { aktif } = useFolderAktif();
-  const aktifKah = (href: string) => (href === "/" ? jalan === "/" : jalan.startsWith(href));
-  const tautan = (m: (typeof MENU)[0][0]) => (
-    <Link key={m.href} href={m.href} className={`nav-item ${aktifKah(m.href) ? "aktif" : ""}`} aria-current={aktifKah(m.href) ? "page" : undefined}>
-      <Ikon nama={m.ikon} ukuran={24} />
-      <span>{m.label}</span>
-    </Link>
-  );
+  const aktifKah = (m: (typeof MENU)[0]) => (m.href === "/" ? jalan === "/" : jalan.startsWith(m.href)) || !!m.juga?.some((j) => jalan.startsWith(j));
   return (
-    <nav className="nav-bawah" aria-label="Menu utama">
-      {MENU[0].map(tautan)}
-      <span className="nav-tengah">{aktif.bisaTambah && <TombolTambah induk={aktif.id} />}</span>
-      {MENU[1].map(tautan)}
-    </nav>
+    <>
+      <nav className="nav-bawah" aria-label="Menu utama">
+        {MENU.map((m) => (
+          <Link key={m.href} href={m.href} className={aktifKah(m) ? "aktif" : ""} aria-current={aktifKah(m) ? "page" : undefined}>
+            <Ikon nama={m.ikon} ukuran={23} />
+            <span>{m.label}</span>
+          </Link>
+        ))}
+      </nav>
+      {aktif.bisaTambah && (jalan === "/" || jalan.startsWith("/folder") || jalan.startsWith("/jenis")) && <TombolTambah induk={aktif.id} />}
+    </>
   );
 }

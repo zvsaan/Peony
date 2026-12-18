@@ -1,7 +1,6 @@
 "use client";
-// Penyimpanan (tab Bersihkan), gaya datar: cincin persen, saran, rincian per jenis, file terbesar.
+// Penyimpanan: kartu cincin besar (Total / Terpakai), kartu aksi sampah, rincian per jenis, file terbesar.
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ItemKlien } from "@/lib/drive";
 import { LABEL_JENIS, ukuranTeks, type JenisFile } from "@/lib/format";
@@ -9,14 +8,14 @@ import { api, segarkan, useData } from "@/components/klien";
 import { useAksiItem } from "@/components/AksiItem";
 import { BarisItem, Kerangka, warnaJenis } from "@/components/Item";
 import Kepala from "@/components/Kepala";
-import { Cincin } from "@/components/KartuRuang";
+import { Cincin, teksPersen } from "@/components/KartuRuang";
 import { DialogYakin, useToast } from "@/components/Lembar";
 import Ikon, { type NamaIkon } from "@/components/Ikon";
 
 type Statistik = { terpakai: number; kuota: number; perJenis: Record<JenisFile, { ukuran: number; jumlah: number }>; sampah: number; terbesar: ItemKlien[] };
 const URUTAN: JenisFile[] = ["foto", "video", "dokumen", "audio", "lainnya"];
 
-export default function HalamanBersihkan() {
+export default function HalamanPenyimpanan() {
   const router = useRouter();
   const toast = useToast();
   const { data } = useData<Statistik>("/api/statistik");
@@ -26,55 +25,60 @@ export default function HalamanBersihkan() {
   const maks = data ? Math.max(...URUTAN.map((j) => data.perJenis[j].ukuran), 1) : 1;
 
   return (
-    <div className="halaman">
-      <Kepala judul="Penyimpanan" onKembali={() => router.push("/")}
-        bawah={data ? <p className="sub-judul">{ukuranTeks(data.terpakai)} dari {ukuranTeks(data.kuota)} terpakai</p> : null} />
+    <div className="isi">
+      <Kepala judul="Penyimpanan" onKembali={() => router.back()} />
 
       {!data ? <Kerangka baris={4} /> : (
         <>
-          <section className="kartu kartu-statistik">
-            <Cincin persen={persen} ukuran={150} tebal={14} />
-            <div className="legenda">
-              <span><i className="legenda-titik legenda-titik--pink" />Terpakai<b>{ukuranTeks(data.terpakai)}</b></span>
-              <span><i className="legenda-titik" />Sisa<b>{ukuranTeks(Math.max(0, data.kuota - data.terpakai))}</b></span>
+          <section className="kartu-statistik">
+            <Cincin persen={persen} ukuran={196} tebal={20}>
+              <span className="cincin-tengah">
+                <b>{ukuranTeks(Math.max(0, data.kuota - data.terpakai))}</b>
+                <small>Tersedia</small>
+              </span>
+            </Cincin>
+            <div className="statistik-dua">
+              <span><small>Total</small><b>{ukuranTeks(data.kuota)}</b></span>
+              <span><small>Terpakai</small><b>{ukuranTeks(data.terpakai)} <em>{teksPersen(persen)}</em></b></span>
             </div>
           </section>
 
-          <Link href="/sampah" className="saran">
-            <span className="saran-ikon"><Ikon nama={data.sampah ? "sampah" : "roket"} ukuran={22} /></span>
-            <span>{data.sampah ? <>Kosongkan sampah untuk menghemat <b>{ukuranTeks(data.sampah)}</b>.</> : <>Penyimpananmu masih lega, sisa <b>{ukuranTeks(Math.max(0, data.kuota - data.terpakai))}</b>.</>}</span>
-            <Ikon nama="maju" ukuran={16} className="redup" />
-          </Link>
+          {data.sampah > 0 ? (
+            <button type="button" className="kartu-aksi" onClick={() => aturKosongkan(true)}>
+              <span className="kartu-aksi-ikon"><Ikon nama="sampah" ukuran={22} /></span>
+              <span><b>Kosongkan sampah</b><small>Hemat {ukuranTeks(data.sampah)} dari file yang sudah dihapus</small></span>
+              <Ikon nama="maju" ukuran={18} className="redup" />
+            </button>
+          ) : (
+            <div className="kartu-aksi">
+              <span className="kartu-aksi-ikon"><Ikon nama="roket" ukuran={22} /></span>
+              <span><b>Penyimpanan masih lega</b><small>Sampah kosong, sisa {ukuranTeks(Math.max(0, data.kuota - data.terpakai))}</small></span>
+            </div>
+          )}
 
           <section className="seksi">
             <h2 className="judul-seksi">Per jenis</h2>
-            <div className="daftar">
-              {URUTAN.filter((j) => data.perJenis[j].jumlah || j === "foto" || j === "video" || j === "dokumen").map((j) => (
-                <div key={j} className="baris baris--jenis">
-                  <span className="ubin" style={{ color: warnaJenis(j) }}><Ikon nama={j as NamaIkon} ukuran={22} /></span>
+            <ul className="jd-daftar">
+              {URUTAN.filter((j) => data.perJenis[j].jumlah || j !== "lainnya").map((j) => (
+                <li key={j} className="baris baris--jenis">
+                  <span className="ubin" style={{ background: warnaJenis(j) }}><Ikon nama={j as NamaIkon} ukuran={20} /></span>
                   <span className="baris-teks">
-                    <b>{LABEL_JENIS[j]}</b>
-                    <small>{ukuranTeks(data.perJenis[j].ukuran)} · {data.perJenis[j].jumlah} file</small>
-                    <span className="bilah"><span style={{ width: `${(data.perJenis[j].ukuran / maks) * 100}%`, background: warnaJenis(j) }} /></span>
+                    <span className="baris-jenis-atas"><b>{LABEL_JENIS[j]}</b><small>{data.perJenis[j].jumlah} file</small></span>
+                    <small>{ukuranTeks(data.perJenis[j].ukuran)}</small>
+                    <span className="bilah"><span style={{ width: `${data.perJenis[j].ukuran ? Math.max(3, (data.perJenis[j].ukuran / maks) * 100) : 0}%`, background: warnaJenis(j) }} /></span>
                   </span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
 
           {data.terbesar.length > 0 && (
             <section className="seksi">
               <h2 className="judul-seksi">File terbesar</h2>
-              <div className="daftar">
+              <ul className="jd-daftar">
                 {data.terbesar.map((f) => <BarisItem key={f.id} item={f} onBuka={() => aksi.buka(f)} onMenu={() => aksi.menu(f)} />)}
-              </div>
+              </ul>
             </section>
-          )}
-
-          {data.sampah > 0 && (
-            <button type="button" className="pil-mengambang" onClick={() => aturKosongkan(true)}>
-              <Ikon nama="sampah" ukuran={20} />Kosongkan sampah
-            </button>
           )}
         </>
       )}

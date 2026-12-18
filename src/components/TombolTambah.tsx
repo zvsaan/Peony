@@ -13,8 +13,8 @@ export default function TombolTambah({ induk, t, mengambang }: { induk: string |
   const toast = useToast();
   return (
     <>
-      <button type="button" className={`fab ${mengambang ? "fab--mengambang" : ""}`} onClick={() => aturBuka(true)} aria-label="Tambah">
-        <Ikon nama="tambah" ukuran={30} />
+      <button type="button" className={`fab ${mengambang ? "fab--tamu" : ""}`} onClick={() => aturBuka(true)} aria-label="Tambah">
+        <Ikon nama="tambah" ukuran={28} />
       </button>
       <Lembar buka={buka} onTutup={() => aturBuka(false)} judul="Tambah">
         <div className="menu-daftar">

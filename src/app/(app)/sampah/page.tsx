@@ -7,7 +7,8 @@ import { ukuranTeks } from "@/lib/format";
 import { api, segarkan, useData, useKini } from "@/components/klien";
 import { BarisItem, Kerangka, Kosong } from "@/components/Item";
 import { DialogYakin, Lembar, TombolLembar, useToast } from "@/components/Lembar";
-import Kepala from "@/components/Kepala";
+import Kepala, { TombolBulat } from "@/components/Kepala";
+import Ikon from "@/components/Ikon";
 
 type Sampah = { item: ItemKlien[]; ukuran: number; hari: number };
 
@@ -22,18 +23,24 @@ export default function HalamanSampah() {
   const sisaHari = (i: ItemKlien) => (kini && i.dihapus ? Math.max(0, Math.ceil((i.dihapus + (data?.hari ?? 30) * 86_400_000 - kini) / 86_400_000)) : null);
 
   return (
-    <div className="halaman">
+    <div className="isi">
       <Kepala judul="Sampah" onKembali={() => router.back()}
-        kanan={data?.item.length ? <button type="button" className="tombol-teks" onClick={() => aturSemua(true)}>Kosongkan</button> : null}
-        bawah={<p className="sub-judul">Item di sampah terhapus permanen setelah {data?.hari ?? 30} hari.{data?.ukuran ? ` Total ${ukuranTeks(data.ukuran)}.` : ""}</p>} />
-      {!data ? <Kerangka baris={3} /> : !data.item.length ? <Kosong ikon="sampah" judul="Sampah kosong" /> : (
-        <div className="daftar">
+        kanan={data?.item.length ? <TombolBulat ikon="sampah" label="Kosongkan sampah" onClick={() => aturSemua(true)} /> : undefined} />
+      <p className="info-jam">
+        <span className="info-jam-ikon"><Ikon nama="jam" ukuran={18} /></span>
+        <span className="info-jam-teks">
+          <b>Terhapus otomatis setelah {data?.hari ?? 30} hari</b>
+          <small>Ketuk item untuk memulihkan atau menghapus permanen.{data?.ukuran ? ` Total ${ukuranTeks(data.ukuran)}.` : ""}</small>
+        </span>
+      </p>
+      {!data ? <Kerangka baris={3} /> : !data.item.length ? <Kosong ikon="sampah" judul="Sampah kosong" isi="File yang kamu hapus muncul di sini." /> : (
+        <ul className="jd-daftar">
           {data.item.map((i) => {
             const s = sisaHari(i);
             return <BarisItem key={i.id} item={i} onBuka={() => aturMenu(i)} onMenu={() => aturMenu(i)}
               ket={`${ukuranTeks(i.jenis === "folder" ? i.isi?.ukuran ?? 0 : i.ukuran)}${s !== null ? ` · terhapus dalam ${s} hari` : ""}`} />;
           })}
-        </div>
+        </ul>
       )}
       <Lembar buka={!!menu} onTutup={() => aturMenu(null)} judul={menu?.nama}>
         <div className="menu-daftar">

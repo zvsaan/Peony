@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import DaftarSW from "@/components/DaftarSW";
 import "./globals.css";
+
+// font sama dengan Navo
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--nf-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Peony",
@@ -12,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#faf6f8",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -20,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" className={jakarta.variable}>
       <body>
         {children}
         <DaftarSW />

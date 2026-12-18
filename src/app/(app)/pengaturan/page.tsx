@@ -9,21 +9,25 @@ import { Lembar, useToast } from "@/components/Lembar";
 import { useSaya } from "@/components/Penyedia";
 import Ikon, { type NamaIkon } from "@/components/Ikon";
 import { FormSandi } from "@/components/FormSandi";
-import Kepala from "@/components/Kepala";
-import { Cincin } from "@/components/KartuRuang";
+import { KepalaBesar } from "@/components/Kepala";
+import { Cincin, teksPersen } from "@/components/KartuRuang";
 
 type TautanSaya = { tautan: { token: string; peran: "lihat" | "edit"; kedaluwarsa: number | null; id: string; nama: string; jenis: "folder" | "file" }[] };
 
+/** Satu baris menu di dalam kartu daftar (gaya jd-baris Navo): ikon pink, teks, panah. */
 function Baris({ ikon, label, ket, href, onClick, bahaya }: { ikon: NamaIkon; label: string; ket?: string; href?: string; onClick?: () => void; bahaya?: boolean }) {
   const isi = (
     <>
-      <span className={`ubin ${bahaya ? "ubin--bahaya" : ""}`}><Ikon nama={ikon} ukuran={22} /></span>
-      <span className="baris-teks"><b>{label}</b>{ket && <small>{ket}</small>}</span>
-      {!bahaya && <Ikon nama="maju" ukuran={16} className="redup" />}
+      <span className={`menu-ikon ${bahaya ? "menu-ikon--bahaya" : ""}`}><Ikon nama={ikon} ukuran={20} /></span>
+      <span className="baris-teks"><b className={bahaya ? "teks-bahaya" : ""}>{label}</b>{ket && <small>{ket}</small>}</span>
+      {!bahaya && <Ikon nama="maju" ukuran={18} className="jd-panah" />}
     </>
   );
-  return href ? <Link href={href} className="baris baris-utama baris--tautan">{isi}</Link>
-    : <button type="button" className="baris baris-utama baris--tautan" onClick={onClick}>{isi}</button>;
+  return (
+    <li className="baris">
+      {href ? <Link href={href} className="baris-utama">{isi}</Link> : <button type="button" className="baris-utama" onClick={onClick}>{isi}</button>}
+    </li>
+  );
 }
 
 export default function HalamanPengaturan() {
@@ -40,8 +44,8 @@ export default function HalamanPengaturan() {
   };
 
   return (
-    <div className="halaman">
-      <Kepala judul="Pengaturan" />
+    <div className="isi">
+      <KepalaBesar judul="Akun" />
 
       <section className="kartu profil">
         <span className="avatar avatar--besar">{saya.nama[0]}</span>
@@ -49,23 +53,25 @@ export default function HalamanPengaturan() {
       </section>
 
       {info && (
-        <Link href="/bersihkan" className="kartu-ruang">
-          <Cincin persen={Math.min(100, (info.terpakai / info.kuota) * 100)} ukuran={60} tebal={7} />
-          <span className="kartu-ruang-teks">
+        <Link href="/bersihkan" className="kartu kartu-ruang-mini">
+          <Cincin persen={Math.min(100, (info.terpakai / info.kuota) * 100)} ukuran={58} tebal={7}>
+            <b className="cincin-label">{teksPersen(Math.min(100, (info.terpakai / info.kuota) * 100))}</b>
+          </Cincin>
+          <span className="baris-teks">
             <small>Penyimpanan</small>
             <b>{ukuranTeks(info.terpakai)} dari {ukuranTeks(info.kuota)}</b>
           </span>
-          <Ikon nama="maju" ukuran={16} className="redup" />
+          <Ikon nama="maju" ukuran={18} className="jd-panah" />
         </Link>
       )}
 
-      <div className="daftar">
+      <ul className="jd-daftar">
         <Baris ikon="orangDua" label="Dibagikan ke saya" href="/dibagikan" />
         <Baris ikon="tautan" label="Link yang aktif" ket={tautan ? `${tautan.tautan.length} link` : undefined} onClick={() => aturLink(true)} />
         <Baris ikon="sampah" label="Sampah" href="/sampah" />
         <Baris ikon="gembok" label="Ganti password" onClick={() => aturSandi(true)} />
         <Baris ikon="keluar" label="Keluar" bahaya onClick={async () => { await api("/api/keluar", { metode: "POST" }).catch(() => null); router.replace("/masuk"); router.refresh(); }} />
-      </div>
+      </ul>
 
       <Lembar buka={sandi} onTutup={() => aturSandi(false)} judul="Ganti password">
         <FormSandi tanyaLama onSelesai={() => { aturSandi(false); toast("Password diganti. Perangkat lain otomatis keluar."); }} />
