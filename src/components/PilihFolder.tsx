@@ -32,7 +32,7 @@ export default function PilihFolder({ item, onTutup, onPilih }: { item: ItemKlie
     <Lembar buka={!!item} onTutup={onTutup} judul={`Pindahkan "${item?.nama ?? ""}"`} lebar>
       <div className="pilih-folder">
         <div className="pilih-jalur">
-          {di && <button type="button" className="tombol-bulat" onClick={() => aturDi(isi?.jalur.at(-2)?.id ?? null)} aria-label="Folder atas"><Ikon nama="kembali" ukuran={18} /></button>}
+          {di && <button type="button" className="tombol-ikon" onClick={() => aturDi(isi?.jalur.at(-2)?.id ?? null)} aria-label="Folder atas"><Ikon nama="kembali" ukuran={18} /></button>}
           <b className="potong">{isi?.jalur.at(-1)?.nama ?? "Drive saya"}</b>
         </div>
         <ul className="pilih-daftar">

@@ -174,3 +174,14 @@ test("cari tidak menampilkan isi sampah & aman dari wildcard", () => {
   drive.keSampah(f.id, fauzy);
   assert.equal(drive.cari(fauzy.pengguna, "laporan").length, 0);
 });
+
+test("galeri per jenis hanya berisi file jenis itu, tanpa isi sampah", () => {
+  const data = new TextEncoder().encode("jpeg palsu");
+  const { id } = unggah.mulaiUnggah({ induk: null, nama: "pantai.jpg", ukuran: data.byteLength, mime: "image/jpeg" }, fauzy);
+  unggah.terimaPotongan(id, 0, data, fauzy);
+  unggah.selesaiUnggah(id, fauzy);
+  assert.ok(drive.fileMenurutJenis(fauzy.pengguna, "foto").some((i) => i.id === id));
+  assert.ok(!drive.fileMenurutJenis(fauzy.pengguna, "dokumen").some((i) => i.id === id));
+  drive.keSampah(id, fauzy);
+  assert.ok(!drive.fileMenurutJenis(fauzy.pengguna, "foto").some((i) => i.id === id));
+});

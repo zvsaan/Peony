@@ -33,6 +33,8 @@ const JALUR: Record<string, React.ReactNode> = {
   salin: <><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" /><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" /></>,
   roket: <><path d="M12 3c3 2 4.5 5.5 4.5 9l-1.5 3.5h-6L7.5 12c0-3.5 1.5-7 4.5-9z" /><circle cx="12" cy="9.5" r="1.6" /><path d="M9 15.5 6.5 18l.5-4M15 15.5l2.5 2.5-.5-4M10.5 18.5 12 21l1.5-2.5" /></>,
   awan: <><path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z" /><path d="M12 16v-5M9.8 13 12 10.8l2.2 2.2" /></>,
+  grid: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></>,
+  daftar: <><rect x="4" y="5" width="16" height="5.5" rx="2" /><rect x="4" y="13.5" width="16" height="5.5" rx="2" /></>,
   jam: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
 };
 

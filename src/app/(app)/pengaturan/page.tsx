@@ -9,6 +9,8 @@ import { Lembar, useToast } from "@/components/Lembar";
 import { useSaya } from "@/components/Penyedia";
 import Ikon, { type NamaIkon } from "@/components/Ikon";
 import { FormSandi } from "@/components/FormSandi";
+import Kepala from "@/components/Kepala";
+import { Cincin } from "@/components/KartuRuang";
 
 type TautanSaya = { tautan: { token: string; peran: "lihat" | "edit"; kedaluwarsa: number | null; id: string; nama: string; jenis: "folder" | "file" }[] };
 
@@ -39,9 +41,7 @@ export default function HalamanPengaturan() {
 
   return (
     <div className="halaman">
-      <header className="kepala-halaman kepala-halaman--kiri">
-        <h1>Pengaturan</h1>
-      </header>
+      <Kepala judul="Pengaturan" />
 
       <section className="kartu profil">
         <span className="avatar avatar--besar">{saya.nama[0]}</span>
@@ -49,9 +49,13 @@ export default function HalamanPengaturan() {
       </section>
 
       {info && (
-        <Link href="/bersihkan" className="kartu penyimpanan-mini">
-          <span className="baris-teks"><b>Penyimpanan</b><small>{ukuranTeks(info.terpakai)} dari {ukuranTeks(info.kuota)} terpakai</small></span>
-          <span className="bilah"><span style={{ width: `${Math.max(2, Math.min(100, (info.terpakai / info.kuota) * 100))}%` }} /></span>
+        <Link href="/bersihkan" className="kartu-ruang">
+          <Cincin persen={Math.min(100, (info.terpakai / info.kuota) * 100)} ukuran={60} tebal={7} />
+          <span className="kartu-ruang-teks">
+            <small>Penyimpanan</small>
+            <b>{ukuranTeks(info.terpakai)} dari {ukuranTeks(info.kuota)}</b>
+          </span>
+          <Ikon nama="maju" ukuran={16} className="redup" />
         </Link>
       )}
 

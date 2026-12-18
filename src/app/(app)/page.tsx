@@ -1,16 +1,19 @@
 "use client";
-// Beranda, mengikuti contoh: nama aplikasi + avatar, cari, kartu ruang tersedia, folder saya, file terbaru.
+// Beranda: nama aplikasi + avatar, cari, kartu penyimpanan, pintasan per jenis, folder saya, file terbaru.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ItemKlien } from "@/lib/drive";
 import { useData } from "@/components/klien";
 import { useAksiItem } from "@/components/AksiItem";
-import { BarisItem, Kerangka, KartuFolder, Kosong } from "@/components/Item";
+import { BarisItem, Kerangka, KartuFolder, Kosong, warnaJenis } from "@/components/Item";
 import { useSaya } from "@/components/Penyedia";
 import Ikon from "@/components/Ikon";
 import KartuRuang from "@/components/KartuRuang";
 
 type Beranda = { folder: ItemKlien[]; terbaru: ItemKlien[]; terpakai: number; kuota: number };
+const PINTASAN = [
+  { j: "foto", label: "Foto" }, { j: "video", label: "Video" }, { j: "dokumen", label: "Dokumen" }, { j: "audio", label: "Audio" },
+] as const;
 
 export default function HalamanBeranda() {
   const router = useRouter();
@@ -19,7 +22,7 @@ export default function HalamanBeranda() {
   const aksi = useAksiItem({ daftar: data?.terbaru ?? [], peran: () => "pemilik", folderHref: (id) => `/folder/${id}` });
 
   return (
-    <div className="halaman halaman--beranda">
+    <div className="halaman">
       <header className="beranda-kepala">
         <h1 className="logo">Peony<span>.</span></h1>
         <Link href="/pengaturan" className="avatar" aria-label={`Akun ${saya.nama}`}>{saya.nama[0]}</Link>
@@ -31,21 +34,29 @@ export default function HalamanBeranda() {
         if (q) router.push(`/cari?q=${encodeURIComponent(q)}`);
       }}>
         <input name="q" type="search" placeholder="Cari file…" aria-label="Cari file" enterKeyHint="search" />
-        <button type="submit" aria-label="Cari"><Ikon nama="cari" ukuran={24} /></button>
+        <button type="submit" className="tombol-ikon" aria-label="Cari"><Ikon nama="cari" ukuran={22} /></button>
       </form>
 
       {data ? <KartuRuang terpakai={data.terpakai} kuota={data.kuota} /> : <div className="kartu-ruang kartu-ruang--muat" />}
-
       {galat && <p className="pesan-galat">{galat.message}</p>}
+
+      <nav className="pintasan" aria-label="Jenis file">
+        {PINTASAN.map((p) => (
+          <Link key={p.j} href={`/jenis/${p.j}`}>
+            <span className="pintasan-ikon" style={{ color: warnaJenis(p.j) }}><Ikon nama={p.j} ukuran={24} /></span>
+            {p.label}
+          </Link>
+        ))}
+      </nav>
 
       <section className="seksi">
         <div className="seksi-kepala">
           <h2 className="judul-seksi">Folder saya</h2>
-          <Link href="/folder" className="tombol-titik" aria-label="Semua folder"><Ikon nama="titik" ukuran={22} /></Link>
+          <Link href="/folder" className="tautan-teks">Lihat semua</Link>
         </div>
         {!data ? <Kerangka baris={1} /> : data.folder.length ? (
-          <div className="grid-folder">
-            {data.folder.map((f) => <KartuFolder key={f.id} item={f} onBuka={() => aksi.buka(f)} onMenu={() => aksi.menu(f)} />)}
+          <div className="grid-2">
+            {data.folder.slice(0, 4).map((f) => <KartuFolder key={f.id} item={f} onBuka={() => aksi.buka(f)} onMenu={() => aksi.menu(f)} />)}
           </div>
         ) : <Kosong ikon="folder" judul="Belum ada folder" isi="Ketuk + lalu pilih Folder baru." />}
       </section>
@@ -53,7 +64,6 @@ export default function HalamanBeranda() {
       <section className="seksi">
         <div className="seksi-kepala">
           <h2 className="judul-seksi">File terbaru</h2>
-          <Link href="/folder" className="tombol-titik" aria-label="Semua file"><Ikon nama="titik" ukuran={22} /></Link>
         </div>
         {!data ? <Kerangka baris={3} /> : data.terbaru.length ? (
           <div className="daftar">

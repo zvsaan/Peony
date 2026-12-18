@@ -44,13 +44,13 @@ export default function Penampil({ item, daftar, t, onPilih, onTutup, onMenu, ta
       }}>
       <div className="penampil-atas">
         {tanpaTutup ? <span className="penampil-merek">Peony<span>.</span></span>
-          : <button type="button" className="tombol-bulat tombol-bulat--gelap" onClick={onTutup} aria-label="Tutup"><Ikon nama="tutup" ukuran={20} /></button>}
+          : <button type="button" className="tombol-ikon tombol-ikon--gelap" onClick={onTutup} aria-label="Tutup"><Ikon nama="tutup" ukuran={20} /></button>}
         <span className="penampil-judul">
           <b className="potong">{item.nama}</b>
           <small>{ukuranTeks(item.ukuran)}{files.length > 1 ? ` · ${posisi + 1} dari ${files.length}` : ""}</small>
         </span>
-        <a className="tombol-bulat tombol-bulat--gelap" href={unduh} download aria-label="Unduh"><Ikon nama="unduh" ukuran={20} /></a>
-        {onMenu && <button type="button" className="tombol-bulat tombol-bulat--gelap" onClick={onMenu} aria-label="Menu lainnya"><Ikon nama="titikTegak" ukuran={20} /></button>}
+        <a className="tombol-ikon tombol-ikon--gelap" href={unduh} download aria-label="Unduh"><Ikon nama="unduh" ukuran={20} /></a>
+        {onMenu && <button type="button" className="tombol-ikon tombol-ikon--gelap" onClick={onMenu} aria-label="Menu lainnya"><Ikon nama="titikTegak" ukuran={20} /></button>}
       </div>
       <div className="penampil-isi" key={item.id}>
         {j === "foto" && inline ? (

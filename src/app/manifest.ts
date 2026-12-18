@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Simpan, lihat, dan bagikan foto, video, dan file.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fbf5f8",
-    theme_color: "#fbf5f8",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     lang: "id",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

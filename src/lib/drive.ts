@@ -201,6 +201,11 @@ export function beranda(pengguna: number) {
   return { folder, terbaru, terpakai: terpakai(pengguna), kuota: u.kuota };
 }
 
+/** Semua file milik pengguna dengan jenis tertentu (galeri Foto, Video, ...), terbaru dulu. */
+export function fileMenurutJenis(pengguna: number, jenis: JenisFile): ItemKlien[] {
+  return fileHidup(pengguna, "ORDER BY diubah DESC").filter((i) => jenisFile(i.mime, i.nama) === jenis).slice(0, 500).map((i) => keKlien(i, { pemilikUntuk: pengguna }));
+}
+
 export function cari(pengguna: number, q: string): ItemKlien[] {
   const kata = q.trim().replace(/[%_\\]/g, (c) => `\\${c}`);
   if (!kata) return [];

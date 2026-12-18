@@ -1,5 +1,5 @@
 "use client";
-// Penyimpanan (tab Bersihkan), mengikuti contoh: lingkaran statistik, saran, rincian per jenis, file terbesar.
+// Penyimpanan (tab Bersihkan), gaya datar: cincin persen, saran, rincian per jenis, file terbesar.
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -7,35 +7,14 @@ import type { ItemKlien } from "@/lib/drive";
 import { LABEL_JENIS, ukuranTeks, type JenisFile } from "@/lib/format";
 import { api, segarkan, useData } from "@/components/klien";
 import { useAksiItem } from "@/components/AksiItem";
-import { BarisItem, Kerangka } from "@/components/Item";
+import { BarisItem, Kerangka, warnaJenis } from "@/components/Item";
+import Kepala from "@/components/Kepala";
+import { Cincin } from "@/components/KartuRuang";
 import { DialogYakin, useToast } from "@/components/Lembar";
 import Ikon, { type NamaIkon } from "@/components/Ikon";
 
 type Statistik = { terpakai: number; kuota: number; perJenis: Record<JenisFile, { ukuran: number; jumlah: number }>; sampah: number; terbesar: ItemKlien[] };
 const URUTAN: JenisFile[] = ["foto", "video", "dokumen", "audio", "lainnya"];
-
-function Cincin({ persen }: { persen: number }) {
-  const r = 84, keliling = 2 * Math.PI * r;
-  return (
-    <div className="cincin">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <defs>
-          <linearGradient id="gradien-cincin" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f58ab3" /><stop offset="1" stopColor="#e0457f" />
-          </linearGradient>
-        </defs>
-        <circle cx="100" cy="100" r={r} className="cincin-jalur" />
-        <circle cx="100" cy="100" r={r} className="cincin-isi" stroke="url(#gradien-cincin)"
-          strokeDasharray={`${(Math.max(persen, 0.5) / 100) * keliling} ${keliling}`} transform="rotate(-90 100 100)" />
-      </svg>
-      <div className="cincin-tengah">
-        <Ikon nama="awan" ukuran={26} />
-        <b>{persen < 1 && persen > 0 ? "<1" : Math.round(persen)}%</b>
-        <small>Terpakai</small>
-      </div>
-    </div>
-  );
-}
 
 export default function HalamanBersihkan() {
   const router = useRouter();
@@ -48,20 +27,16 @@ export default function HalamanBersihkan() {
 
   return (
     <div className="halaman">
-      <header className="kepala-halaman">
-        <button type="button" className="tombol-bulat" aria-label="Kembali" onClick={() => router.push("/")}><Ikon nama="kembali" ukuran={22} /></button>
-        <h1>Penyimpanan</h1>
-        <span className="tombol-bulat tombol-bulat--kosong" aria-hidden="true" />
-      </header>
+      <Kepala judul="Penyimpanan" onKembali={() => router.push("/")}
+        bawah={data ? <p className="sub-judul">{ukuranTeks(data.terpakai)} dari {ukuranTeks(data.kuota)} terpakai</p> : null} />
 
       {!data ? <Kerangka baris={4} /> : (
         <>
           <section className="kartu kartu-statistik">
-            <h2 className="judul-kartu">Statistik penyimpanan</h2>
-            <Cincin persen={persen} />
+            <Cincin persen={persen} ukuran={150} tebal={14} />
             <div className="legenda">
-              <span><i className="legenda-titik" />Total<b>{ukuranTeks(data.kuota)}</b></span>
               <span><i className="legenda-titik legenda-titik--pink" />Terpakai<b>{ukuranTeks(data.terpakai)}</b></span>
+              <span><i className="legenda-titik" />Sisa<b>{ukuranTeks(Math.max(0, data.kuota - data.terpakai))}</b></span>
             </div>
           </section>
 
@@ -76,11 +51,11 @@ export default function HalamanBersihkan() {
             <div className="daftar">
               {URUTAN.filter((j) => data.perJenis[j].jumlah || j === "foto" || j === "video" || j === "dokumen").map((j) => (
                 <div key={j} className="baris baris--jenis">
-                  <span className={`ubin ubin--${j} ubin--besar`}><Ikon nama={j as NamaIkon} ukuran={28} /></span>
+                  <span className="ubin" style={{ color: warnaJenis(j) }}><Ikon nama={j as NamaIkon} ukuran={22} /></span>
                   <span className="baris-teks">
                     <b>{LABEL_JENIS[j]}</b>
                     <small>{ukuranTeks(data.perJenis[j].ukuran)} · {data.perJenis[j].jumlah} file</small>
-                    <span className="bilah"><span style={{ width: `${(data.perJenis[j].ukuran / maks) * 100}%` }} /></span>
+                    <span className="bilah"><span style={{ width: `${(data.perJenis[j].ukuran / maks) * 100}%`, background: warnaJenis(j) }} /></span>
                   </span>
                 </div>
               ))}

@@ -7,7 +7,7 @@ import { ukuranTeks } from "@/lib/format";
 import { api, segarkan, useData, useKini } from "@/components/klien";
 import { BarisItem, Kerangka, Kosong } from "@/components/Item";
 import { DialogYakin, Lembar, TombolLembar, useToast } from "@/components/Lembar";
-import Ikon from "@/components/Ikon";
+import Kepala from "@/components/Kepala";
 
 type Sampah = { item: ItemKlien[]; ukuran: number; hari: number };
 
@@ -23,12 +23,9 @@ export default function HalamanSampah() {
 
   return (
     <div className="halaman">
-      <header className="kepala-halaman">
-        <button type="button" className="tombol-bulat" aria-label="Kembali" onClick={() => router.back()}><Ikon nama="kembali" ukuran={22} /></button>
-        <h1>Sampah</h1>
-        {data?.item.length ? <button type="button" className="tombol-teks" onClick={() => aturSemua(true)}>Kosongkan</button> : <span className="tombol-bulat tombol-bulat--kosong" aria-hidden="true" />}
-      </header>
-      <p className="keterangan">Item di sampah terhapus permanen setelah {data?.hari ?? 30} hari.{data?.ukuran ? ` Total ${ukuranTeks(data.ukuran)}.` : ""}</p>
+      <Kepala judul="Sampah" onKembali={() => router.back()}
+        kanan={data?.item.length ? <button type="button" className="tombol-teks" onClick={() => aturSemua(true)}>Kosongkan</button> : null}
+        bawah={<p className="sub-judul">Item di sampah terhapus permanen setelah {data?.hari ?? 30} hari.{data?.ukuran ? ` Total ${ukuranTeks(data.ukuran)}.` : ""}</p>} />
       {!data ? <Kerangka baris={3} /> : !data.item.length ? <Kosong ikon="sampah" judul="Sampah kosong" /> : (
         <div className="daftar">
           {data.item.map((i) => {
