@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import type { ItemKlien } from "@/lib/drive";
 import { useData, useKini } from "@/components/klien";
 import { useAksiItem } from "@/components/AksiItem";
-import { BarisItem, Kerangka, KartuItem, Kosong, warnaJenis } from "@/components/Item";
+import { BarisItem, Kerangka, KartuFolder, Kosong, warnaJenis } from "@/components/Item";
 import { useSaya } from "@/components/Penyedia";
 import Ikon from "@/components/Ikon";
 import KartuRuang from "@/components/KartuRuang";
@@ -69,7 +69,7 @@ export default function HalamanBeranda() {
         </div>
         {!data ? <Kerangka baris={2} /> : data.folder.length ? (
           <div className="grid-kartu">
-            {data.folder.slice(0, 4).map((f) => <KartuItem key={f.id} item={f} onBuka={() => aksi.buka(f)} onMenu={() => aksi.menu(f)} />)}
+            {data.folder.slice(0, 4).map((f) => <KartuFolder key={f.id} item={f} onBuka={() => aksi.buka(f)} onMenu={() => aksi.menu(f)} />)}
           </div>
         ) : <Kosong ikon="folder" judul="Belum ada folder" isi="Ketuk + lalu pilih Folder baru." />}
       </section>

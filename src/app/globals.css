@@ -199,6 +199,14 @@ button:active:not(:disabled), a:active { transform: scale(.97); }
 .kartu-item-teks small { font-size: 12px; color: var(--redup); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kartu-item-menu { position: absolute; right: 4px; bottom: 8px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--redup); }
 
+/* kartu folder seperti contoh: ubin abu-abu muda polos, ikon kiri atas, ⋮ kanan atas */
+.kartu-folder { position: relative; border-radius: 20px; background: #f1edf2; animation: muncul .3s both; }
+.kartu-folder-buka { width: 100%; min-height: 128px; display: flex; flex-direction: column; align-items: flex-start; padding: 18px 18px 16px; text-align: left; border-radius: inherit; }
+.kartu-folder-buka svg { margin-bottom: auto; }
+.kartu-folder-buka b { max-width: 100%; margin-top: 22px; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kartu-folder-buka small { margin-top: 4px; font-size: 12.5px; font-weight: 500; color: var(--redup); }
+.kartu-folder-menu { position: absolute; top: 12px; right: 8px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--redup); }
+
 .tanda-putar { position: absolute; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(42, 32, 53, .55); color: #fff; }
 
 /* daftar: baris-baris dalam satu kartu, bergaris pemisah (persis jd-daftar Navo) */
@@ -411,6 +419,8 @@ select { height: 40px; padding: 0 12px; border-radius: 12px; border: 1.5px solid
   .kartu-item:hover, .b-cari:hover { box-shadow: var(--bayang); }
   .nav-bawah a:hover { color: var(--pink); }
   .baris-menu:hover, .kartu-item-menu:hover { background: var(--latar); color: var(--teks); }
+  .kartu-folder:hover { background: #ebe5ec; }
+  .kartu-folder-menu:hover { background: rgba(255, 255, 255, .7); color: var(--teks); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

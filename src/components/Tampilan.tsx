@@ -4,7 +4,7 @@
 //  daftar → satu kartu berisi baris-baris bergaris pemisah (gaya Navo)
 import { useSyncExternalStore } from "react";
 import type { ItemKlien } from "./klien";
-import { BarisItem, KartuItem } from "./Item";
+import { BarisItem, KartuFolder, KartuItem } from "./Item";
 import Ikon from "./Ikon";
 
 export type Tampilan = "daftar" | "grid";
@@ -36,11 +36,22 @@ export function BarisTampilan({ judul, nilai, atur }: { judul: React.ReactNode; 
 export function IsiItem({ items, tampilan, t, onBuka, onMenu }: {
   items: ItemKlien[]; tampilan: Tampilan; t?: string | null; onBuka: (i: ItemKlien) => void; onMenu: (i: ItemKlien) => void;
 }) {
-  const urut = [...items.filter((i) => i.jenis === "folder"), ...items.filter((i) => i.jenis === "file")];
+  const folder = items.filter((i) => i.jenis === "folder");
+  const file = items.filter((i) => i.jenis === "file");
+  const urut = [...folder, ...file];
   return tampilan === "grid" ? (
-    <div className="grid-kartu">
-      {urut.map((i) => <KartuItem key={i.id} item={i} t={t} onBuka={() => onBuka(i)} onMenu={() => onMenu(i)} />)}
-    </div>
+    <>
+      {folder.length > 0 && (
+        <div className="grid-kartu">
+          {folder.map((i) => <KartuFolder key={i.id} item={i} onBuka={() => onBuka(i)} onMenu={() => onMenu(i)} />)}
+        </div>
+      )}
+      {file.length > 0 && (
+        <div className="grid-kartu">
+          {file.map((i) => <KartuItem key={i.id} item={i} t={t} onBuka={() => onBuka(i)} onMenu={() => onMenu(i)} />)}
+        </div>
+      )}
+    </>
   ) : (
     <ul className="jd-daftar">
       {urut.map((i) => <BarisItem key={i.id} item={i} t={t} onBuka={() => onBuka(i)} onMenu={() => onMenu(i)} />)}

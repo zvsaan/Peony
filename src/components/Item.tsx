@@ -5,18 +5,19 @@ import { jenisFile, ukuranTeks, waktuRelatif, type JenisFile } from "@/lib/forma
 import { denganToken, useKini, type ItemKlien } from "./klien";
 import Ikon from "./Ikon";
 
-const WARNA_FOLDER = ["#47c6d6", "#5b8def", "#f6b543", "#9d7bf2", "#5ac76b", "#f7894a", "#ec5b93"];
+// warna folder seperti contoh: kuning, hijau, biru, merah (+ ungu, oranye, pink)
+const WARNA_FOLDER = ["#f8c13f", "#4cd38b", "#3ba2f4", "#f8615f", "#9b7bf2", "#f7894a", "#ec5b93"];
 export const warnaFolder = (nama: string) => WARNA_FOLDER[[...nama].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % WARNA_FOLDER.length];
 
 const WARNA_JENIS: Record<JenisFile, string> = { foto: "#d665d6", video: "#f25c5c", audio: "#4fbf63", dokumen: "#f7894a", lainnya: "#7d8aa5" };
 export const warnaJenis = (j: JenisFile) => WARNA_JENIS[j];
 
-/** Folder dua warna: punggung + tab warna penuh, muka sedikit lebih terang. */
+/** Folder isi penuh dengan garis putih pendek di tengah (seperti contoh). */
 export function IkonFolder({ warna, ukuran = 30 }: { warna: string; ukuran?: number }) {
   return (
-    <svg width={ukuran} height={ukuran} viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M4 12a4 4 0 0 1 4-4h10.3a4 4 0 0 1 2.9 1.2L24 12h16a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill={warna} />
-      <path d="M4 19a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#fff" fillOpacity=".22" />
+    <svg width={ukuran} height={ukuran} viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M3 8.5A3.5 3.5 0 0 1 6.5 5h6.1a3 3 0 0 1 2.1.9l1.6 1.6h9.2A3.5 3.5 0 0 1 29 11v12.5a3.5 3.5 0 0 1-3.5 3.5h-19A3.5 3.5 0 0 1 3 23.5z" fill={warna} />
+      <path d="M11.5 16h9" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -66,6 +67,20 @@ export function BarisItem({ item, t, onBuka, onMenu, ket }: { item: ItemKlien; t
       </button>
       {onMenu && <button type="button" className="baris-menu" onClick={onMenu} aria-label={`Menu ${item.nama}`}><Ikon nama="titik" ukuran={20} /></button>}
     </li>
+  );
+}
+
+/** Kartu folder seperti contoh: ubin abu-abu muda, ikon folder kiri atas, menu ⋮ kanan atas, nama + jumlah file. */
+export function KartuFolder({ item, onBuka, onMenu }: { item: ItemKlien; onBuka: () => void; onMenu?: () => void }) {
+  return (
+    <div className="kartu-folder">
+      <button type="button" className="kartu-folder-buka" onClick={onBuka}>
+        <IkonFolder warna={warnaFolder(item.nama)} ukuran={34} />
+        <b>{item.nama}</b>
+        <small>{item.isi?.jumlah ?? 0} file</small>
+      </button>
+      {onMenu && <button type="button" className="kartu-folder-menu" onClick={onMenu} aria-label={`Menu ${item.nama}`}><Ikon nama="titikTegak" ukuran={20} /></button>}
+    </div>
   );
 }
 
