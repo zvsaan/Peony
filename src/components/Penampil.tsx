@@ -11,6 +11,8 @@ import { denganToken, type ItemKlien } from "./klien";
 import { UbinItem, warnaJenis } from "./Item";
 import Ikon from "./Ikon";
 
+const SEKITAR = 30;
+
 export default function Penampil({ item, daftar, t, onPilih, onTutup, onMenu, aksi, tanpaTutup }: {
   item: ItemKlien; daftar: ItemKlien[]; t?: string | null; onPilih: (i: ItemKlien) => void; onTutup: () => void; onMenu?: () => void;
   /** aksi cepat di bar bawah, hanya yang boleh untuk peran ini */
@@ -41,8 +43,17 @@ export default function Penampil({ item, daftar, t, onPilih, onTutup, onMenu, ak
     strip.current?.querySelector(".aktif")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   }, [item.id]);
 
+  // foto sebelum & sesudahnya dimuat diam-diam supaya geser terasa langsung
+  useEffect(() => {
+    for (const f of [files[posisi - 1], files[posisi + 1]]) {
+      if (f?.pratinjau) new Image().src = denganToken(`/api/pratinjau/${f.id}`, t);
+    }
+  }, [files, posisi, t]);
+
   const j = jenisFile(item.mime, item.nama);
   const src = denganToken(`/api/berkas/${item.id}`, t);
+  // foto memakai pratinjau ~1600px kalau ada (file asli bisa 3–8 MB); Unduh tetap file asli
+  const srcFoto = item.pratinjau ? denganToken(`/api/pratinjau/${item.id}`, t) : src;
   const unduh = denganToken(`/api/berkas/${item.id}?unduh=1`, t);
   const inline = bolehInline(item.mime);
   const poster = item.thumb ? denganToken(`/api/thumb/${item.id}`, t) : undefined;
@@ -68,7 +79,7 @@ export default function Penampil({ item, daftar, t, onPilih, onTutup, onMenu, ak
         }}>
         {j === "foto" && inline ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="penampil-foto" src={src} alt={item.nama} onClick={() => aturUi(!ui)} />
+          <img className="penampil-foto" src={srcFoto} alt={item.nama} onClick={() => aturUi(!ui)} />
         ) : j === "video" && inline ? (
           <PemutarVideo src={src} poster={poster} />
         ) : (
@@ -94,7 +105,8 @@ export default function Penampil({ item, daftar, t, onPilih, onTutup, onMenu, ak
       <footer className="penampil-bawah">
         {files.length > 1 && (
           <div className="penampil-strip" ref={strip}>
-            {files.map((f) => (
+            {/* hanya thumbnail di sekitar foto aktif: folder ribuan foto tidak membuat ribuan tombol */}
+            {files.slice(Math.max(0, posisi - SEKITAR), posisi + SEKITAR + 1).map((f) => (
               <button key={f.id} type="button" className={f.id === item.id ? "aktif" : ""} onClick={() => onPilih(f)} aria-label={f.nama} aria-current={f.id === item.id}>
                 <UbinItem item={f} t={t} />
               </button>

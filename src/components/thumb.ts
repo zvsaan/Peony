@@ -34,6 +34,30 @@ function thumbVideo(f: File): Promise<Blob | null> {
   });
 }
 
+const SISI_PRATINJAU = 1600;
+
+/** Pratinjau foto (sisi terpanjang 1600px) untuk penampil; null kalau foto aslinya sudah kecil atau formatnya tidak didukung. */
+export async function buatPratinjau(f: File): Promise<Blob | null> {
+  if (!f.type.startsWith("image/") || f.type === "image/svg+xml" || f.type === "image/gif") return null;
+  try {
+    const b = await createImageBitmap(f, { imageOrientation: "from-image" } as ImageBitmapOptions);
+    try {
+      const panjang = Math.max(b.width, b.height);
+      if (panjang <= SISI_PRATINJAU && f.size < 900 * 1024) return null;
+      const skala = Math.min(1, SISI_PRATINJAU / panjang);
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(b.width * skala));
+      c.height = Math.max(1, Math.round(b.height * skala));
+      const ctx = c.getContext("2d");
+      if (!ctx) return null;
+      ctx.drawImage(b, 0, 0, c.width, c.height);
+      const hasil = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.82));
+      c.width = c.height = 0;
+      return hasil && hasil.size < f.size ? hasil : null;
+    } finally { b.close(); }
+  } catch { return null; }
+}
+
 /** Thumbnail JPEG atau null kalau jenisnya tidak didukung browser (mis. HEIC di Chrome). */
 export async function buatThumb(f: File): Promise<Blob | null> {
   try {

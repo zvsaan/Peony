@@ -22,6 +22,7 @@ const JALUR: Record<string, React.ReactNode> = {
   pindah: <><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h3.6l2 2h7.4a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" /><path d="M10 13.5h5.5M13.5 11l2.5 2.5-2.5 2.5" /></>,
   kembali: <><path d="M15 5l-7 7 7 7" /></>,
   maju: <><path d="M9 5l7 7-7 7" /></>,
+  menu: <><path d="M4.5 7h15M4.5 12h15M4.5 17h15" /></>,
   tutup: <><path d="M6 6l12 12M18 6 6 18" /></>,
   centang: <><path d="m5 12.5 4.5 4.5L19 7.5" /></>,
   pulihkan: <><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9" /><path d="M4.5 4.5V9H9" /></>,

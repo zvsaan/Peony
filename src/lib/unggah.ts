@@ -2,7 +2,7 @@
 // Potongan kecil (8 MB) supaya aman lewat nginx dan bisa dilanjutkan kalau sinyal HP putus.
 import "server-only";
 import { appendFileSync, renameSync, rmSync, statSync, statfsSync, writeFileSync } from "node:fs";
-import { GB, MB, dbs, dirData, itemById, jalurBerkas, jalurSementara, jalurThumb, penggunaById } from "./db";
+import { GB, MB, dbs, dirData, itemById, jalurBerkas, jalurPratinjau, jalurSementara, jalurThumb, penggunaById } from "./db";
 import { Galat, wajibPeran, type Pelaku } from "./akses";
 import { idBaru, keKlien, terpakai, type ItemKlien } from "./drive";
 import { rapikanNama, ukuranTeks } from "./format";
@@ -11,6 +11,7 @@ export const MAKS_FILE = 200 * MB;
 export const POTONGAN = 8 * MB;
 export const SISA_DISK_MIN = 5 * GB;
 const MAKS_THUMB = 400 * 1024;
+const MAKS_PRATINJAU = 2 * 1024 * 1024;
 
 const kunciPengunggah = (p: Pelaku) => (p.pengguna !== undefined ? `u:${p.pengguna}` : `t:${p.token}`);
 
@@ -81,6 +82,18 @@ export function batalUnggah(id: string, p: Pelaku) {
   unggahanMilik(id, p);
   dbs().prepare("DELETE FROM item WHERE id = ?").run(id);
   rmSync(jalurSementara(id), { force: true });
+}
+
+/** Pratinjau foto ~1600px (JPEG buatan browser) supaya penampil tidak memuat file asli berukuran MB. */
+export function simpanPratinjau(id: string, data: Uint8Array, p: Pelaku) {
+  const i = itemById(id);
+  if (!i || i.jenis !== "file") throw new Galat(404, "File tidak ditemukan.");
+  if (i.siap) wajibPeran(id, p, "edit");
+  else unggahanMilik(id, p);
+  const jpeg = data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
+  if (!data.byteLength || data.byteLength > MAKS_PRATINJAU || !jpeg) throw new Galat(400, "Pratinjau tidak valid.");
+  writeFileSync(jalurPratinjau(id), data);
+  dbs().prepare("UPDATE item SET pratinjau = 1 WHERE id = ?").run(id);
 }
 
 /** Thumbnail JPEG/WebP buatan browser (foto & video). */

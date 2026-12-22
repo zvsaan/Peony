@@ -23,7 +23,7 @@ export function IkonFolder({ warna, ukuran = 30 }: { warna: string; ukuran?: num
 }
 
 /** Ubin kecil untuk baris: folder di latar warna lembut, file di ubin warna solid (atau thumbnail). */
-export function UbinItem({ item, t, besar }: { item: ItemKlien; t?: string | null; besar?: boolean }) {
+export function UbinItem({ item, t, besar, srcThumb }: { item: ItemKlien; t?: string | null; besar?: boolean; /** alamat thumbnail lain (panel admin) */ srcThumb?: string }) {
   const kelas = `ubin ${besar ? "ubin--besar" : ""}`;
   if (item.jenis === "folder") {
     const w = warnaFolder(item.nama);
@@ -34,7 +34,7 @@ export function UbinItem({ item, t, besar }: { item: ItemKlien; t?: string | nul
     <span className={kelas} style={{ background: WARNA_JENIS[j] }}>
       {item.thumb
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={denganToken(`/api/thumb/${item.id}`, t)} alt="" loading="lazy" decoding="async" />
+        ? <img src={srcThumb ?? denganToken(`/api/thumb/${item.id}`, t)} alt="" loading="lazy" decoding="async" />
         : <Ikon nama={j} ukuran={besar ? 28 : 20} />}
       {item.thumb && j === "video" && <TandaPutar />}
     </span>

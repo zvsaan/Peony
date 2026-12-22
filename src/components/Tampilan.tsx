@@ -2,7 +2,7 @@
 // Pilihan tampilan daftar/grid (disimpan di perangkat) + isi folder: folder dulu, lalu file.
 //  grid   → kartu putih 2 kolom
 //  daftar → satu kartu berisi baris-baris bergaris pemisah (gaya Navo)
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ItemKlien } from "./klien";
 import { BarisItem, KartuFolder, KartuItem } from "./Item";
 import Ikon from "./Ikon";
@@ -33,12 +33,38 @@ export function BarisTampilan({ judul, nilai, atur }: { judul: React.ReactNode; 
   );
 }
 
-export function IsiItem({ items, tampilan, t, onBuka, onMenu }: {
+const LANGKAH = 60;
+
+/** Tampilkan item bertahap: 60 dulu, tambah 60 tiap kali bagian bawah hampir terlihat. */
+function useBertahap(total: number, akhir?: () => void) {
+  const [jumlah, aturJumlah] = useState(LANGKAH);
+  const ujung = useRef<HTMLDivElement>(null);
+  const lagi = jumlah < total;
+  useEffect(() => {
+    const el = ujung.current;
+    if (!el || (!lagi && !akhir)) return;
+    const o = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      if (lagi) aturJumlah((j) => j + LANGKAH);
+      else akhir?.();
+    }, { rootMargin: "1200px 0px" });
+    o.observe(el);
+    return () => o.disconnect();
+  }, [jumlah, lagi, akhir, total]);
+  return { jumlah, ujung };
+}
+
+export function IsiItem({ items, tampilan, t, onBuka, onMenu, onAkhir }: {
   items: ItemKlien[]; tampilan: Tampilan; t?: string | null; onBuka: (i: ItemKlien) => void; onMenu: (i: ItemKlien) => void;
+  /** dipanggil saat semua item sudah tampil dan pengguna sampai di bawah (untuk memuat halaman berikutnya) */
+  onAkhir?: () => void;
 }) {
-  const folder = items.filter((i) => i.jenis === "folder");
-  const file = items.filter((i) => i.jenis === "file");
-  const urut = [...folder, ...file];
+  const semua = [...items.filter((i) => i.jenis === "folder"), ...items.filter((i) => i.jenis === "file")];
+  const { jumlah, ujung } = useBertahap(semua.length, onAkhir);
+  const urut = semua.slice(0, jumlah);
+  const folder = urut.filter((i) => i.jenis === "folder");
+  const file = urut.filter((i) => i.jenis === "file");
+  const tanda = <div ref={ujung} className="ujung-daftar" aria-hidden />;
   return tampilan === "grid" ? (
     <>
       {folder.length > 0 && (
@@ -51,10 +77,14 @@ export function IsiItem({ items, tampilan, t, onBuka, onMenu }: {
           {file.map((i) => <KartuItem key={i.id} item={i} t={t} onBuka={() => onBuka(i)} onMenu={() => onMenu(i)} />)}
         </div>
       )}
+      {tanda}
     </>
   ) : (
-    <ul className="jd-daftar">
-      {urut.map((i) => <BarisItem key={i.id} item={i} t={t} onBuka={() => onBuka(i)} onMenu={() => onMenu(i)} />)}
-    </ul>
+    <>
+      <ul className="jd-daftar">
+        {urut.map((i) => <BarisItem key={i.id} item={i} t={t} onBuka={() => onBuka(i)} onMenu={() => onMenu(i)} />)}
+      </ul>
+      {tanda}
+    </>
   );
 }

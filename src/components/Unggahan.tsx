@@ -3,7 +3,7 @@
 // tampilkan panel kemajuan di atas menu bawah.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { api, denganToken, segarkan, GalatApi } from "./klien";
-import { buatThumb } from "./thumb";
+import { buatPratinjau, buatThumb } from "./thumb";
 import { ukuranTeks } from "@/lib/format";
 import Ikon from "./Ikon";
 
@@ -40,6 +40,8 @@ async function unggahSatu(p: Pesanan, maju: (n: number) => void) {
   await api(denganToken(`/api/unggah/${id}`, t), { metode: "POST" });
   const b = await thumb;
   if (b) await api(denganToken(`/api/thumb/${id}`, t), { metode: "PUT", body: b }).catch(() => null);
+  const pr = await buatPratinjau(file);
+  if (pr) await api(denganToken(`/api/pratinjau/${id}`, t), { metode: "PUT", body: pr }).catch(() => null);
 }
 
 export function PenyediaUnggah({ children }: { children: React.ReactNode }) {

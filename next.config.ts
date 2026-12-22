@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // halaman yang sudah pernah dibuka tidak diminta ulang ke server saat kembali (data tetap diambil segar di klien)
+  experimental: { staleTimes: { dynamic: 180 } },
   async headers() {
     return [
       {

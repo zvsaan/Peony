@@ -4,7 +4,7 @@ import { useState } from "react";
 import { api } from "./klien";
 import IsianSandi from "./IsianSandi";
 
-export function FormSandi({ tanyaLama, onSelesai, tombol = "Simpan password" }: { tanyaLama: boolean; onSelesai: () => void; tombol?: string }) {
+export function FormSandi({ tanyaLama, onSelesai, tombol = "Simpan password", url = "/api/sandi" }: { tanyaLama: boolean; onSelesai: () => void; tombol?: string; url?: string }) {
   const [lama, aturLama] = useState("");
   const [baru, aturBaru] = useState("");
   const [ulang, aturUlang] = useState("");
@@ -15,7 +15,7 @@ export function FormSandi({ tanyaLama, onSelesai, tombol = "Simpan password" }: 
       e.preventDefault();
       if (baru !== ulang) { aturGalat("Ulangi password baru dengan sama persis."); return; }
       aturSibuk(true); aturGalat("");
-      try { await api("/api/sandi", { json: { lama: tanyaLama ? lama : undefined, baru } }); onSelesai(); }
+      try { await api(url, { json: { lama: tanyaLama ? lama : undefined, baru } }); onSelesai(); }
       catch (x) { aturGalat((x as Error).message); }
       finally { aturSibuk(false); }
     }}>

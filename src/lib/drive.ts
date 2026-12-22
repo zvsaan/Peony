@@ -2,7 +2,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { rmSync } from "node:fs";
-import { dbs, itemById, jalurBerkas, jalurSementara, jalurThumb, penggunaById, transaksi, type Item } from "./db";
+import { dbs, itemById, jalurBerkas, jalurPratinjau, jalurSementara, jalurThumb, penggunaById, transaksi, type Item } from "./db";
 import { Galat, cukup, diSampah, peranAtas, rantai, tautanBerlaku, wajibPeran, type Pelaku, type Peran } from "./akses";
 import { jenisFile, rapikanNama, type JenisFile } from "./format";
 
@@ -11,11 +11,13 @@ export const idBaru = () => randomBytes(12).toString("base64url");
 
 export type ItemKlien = {
   id: string; induk: string | null; jenis: "folder" | "file"; nama: string; ukuran: number; mime: string | null;
-  thumb: boolean; dibuat: number; diubah: number; dihapus: number | null;
+  thumb: boolean; pratinjau: boolean; dibuat: number; diubah: number; dihapus: number | null;
   isi?: { jumlah: number; ukuran: number }; dibagikan?: boolean; pemilik?: string;
 };
 
 const NAMA_PEMILIK = new Map<number, string>();
+/** Dipanggil setelah admin mengubah nama akun. */
+export const lupakanNamaPemilik = () => NAMA_PEMILIK.clear();
 const namaPemilik = (id: number) => {
   if (!NAMA_PEMILIK.has(id)) NAMA_PEMILIK.set(id, penggunaById(id)?.nama ?? "");
   return NAMA_PEMILIK.get(id)!;
@@ -35,7 +37,7 @@ const adaBagi = (id: string) => !!dbs().prepare("SELECT 1 FROM tautan WHERE item
 
 export function keKlien(i: Item, opsi: { isi?: boolean; pemilikUntuk?: number } = {}): ItemKlien {
   return {
-    id: i.id, induk: i.induk, jenis: i.jenis, nama: i.nama, ukuran: i.ukuran, mime: i.mime, thumb: !!i.thumb,
+    id: i.id, induk: i.induk, jenis: i.jenis, nama: i.nama, ukuran: i.ukuran, mime: i.mime, thumb: !!i.thumb, pratinjau: !!i.pratinjau,
     dibuat: i.dibuat, diubah: i.diubah, dihapus: i.dihapus,
     ...(i.jenis === "folder" && opsi.isi ? { isi: ringkasFolder(i.id) } : {}),
     ...(opsi.pemilikUntuk === i.pemilik ? { dibagikan: adaBagi(i.id) } : {}),
@@ -132,13 +134,13 @@ export function pulihkan(id: string, p: Pelaku): ItemKlien {
 }
 
 /** Semua id di bawah item (termasuk dirinya), anak dulu baru induk. */
-function turunan(id: string): Item[] {
+export function turunan(id: string): Item[] {
   return dbs().prepare(`
     WITH RECURSIVE t(id, d) AS (SELECT ?, 0 UNION ALL SELECT i.id, t.d + 1 FROM item i JOIN t ON i.induk = t.id)
     SELECT item.* FROM t JOIN item ON item.id = t.id ORDER BY t.d DESC`).all(id) as Item[];
 }
 
-function hapusBaris(items: Item[]) {
+export function hapusBaris(items: Item[]) {
   transaksi(() => {
     const h = dbs().prepare("DELETE FROM item WHERE id = ?");
     for (const i of items) h.run(i.id);
@@ -147,6 +149,7 @@ function hapusBaris(items: Item[]) {
     rmSync(jalurBerkas(i.id), { force: true });
     rmSync(jalurSementara(i.id), { force: true });
     rmSync(jalurThumb(i.id), { force: true });
+    rmSync(jalurPratinjau(i.id), { force: true });
   }
 }
 
@@ -202,8 +205,10 @@ export function beranda(pengguna: number) {
 }
 
 /** Semua file milik pengguna dengan jenis tertentu (galeri Foto, Video, ...), terbaru dulu. */
-export function fileMenurutJenis(pengguna: number, jenis: JenisFile): ItemKlien[] {
-  return fileHidup(pengguna, "ORDER BY diubah DESC").filter((i) => jenisFile(i.mime, i.nama) === jenis).slice(0, 500).map((i) => keKlien(i, { pemilikUntuk: pengguna }));
+/** Satu halaman galeri per jenis, terbaru dulu; `lagi` = masih ada halaman berikutnya. */
+export function fileMenurutJenis(pengguna: number, jenis: JenisFile, mulai = 0, batas = 200): { item: ItemKlien[]; lagi: boolean; total: number; ukuran: number } {
+  const cocok = fileHidup(pengguna, "ORDER BY diubah DESC, id").filter((i) => jenisFile(i.mime, i.nama) === jenis);
+  return { item: cocok.slice(mulai, mulai + batas).map((i) => keKlien(i, { pemilikUntuk: pengguna })), lagi: mulai + batas < cocok.length, total: cocok.length, ukuran: cocok.reduce((a, i) => a + i.ukuran, 0) };
 }
 
 export function cari(pengguna: number, q: string): ItemKlien[] {

@@ -180,8 +180,39 @@ test("galeri per jenis hanya berisi file jenis itu, tanpa isi sampah", () => {
   const { id } = unggah.mulaiUnggah({ induk: null, nama: "pantai.jpg", ukuran: data.byteLength, mime: "image/jpeg" }, fauzy);
   unggah.terimaPotongan(id, 0, data, fauzy);
   unggah.selesaiUnggah(id, fauzy);
-  assert.ok(drive.fileMenurutJenis(fauzy.pengguna, "foto").some((i) => i.id === id));
-  assert.ok(!drive.fileMenurutJenis(fauzy.pengguna, "dokumen").some((i) => i.id === id));
+  assert.ok(drive.fileMenurutJenis(fauzy.pengguna, "foto").item.some((i) => i.id === id));
+  assert.ok(!drive.fileMenurutJenis(fauzy.pengguna, "dokumen").item.some((i) => i.id === id));
   drive.keSampah(id, fauzy);
-  assert.ok(!drive.fileMenurutJenis(fauzy.pengguna, "foto").some((i) => i.id === id));
+  assert.ok(!drive.fileMenurutJenis(fauzy.pengguna, "foto").item.some((i) => i.id === id));
+});
+
+test("galeri per jenis berhalaman: tidak lagi mentok 500, urutan terbaru dulu", () => {
+  const ids = Array.from({ length: 5 }, (_, n) => unggahFile(null, `hal-${n}.png`, "png palsu", fauzy).id);
+  const semua = drive.fileMenurutJenis(fauzy.pengguna, "foto", 0, 1000).item.filter((i) => i.nama.startsWith("hal-"));
+  assert.equal(semua.length, 5);
+  const h1 = drive.fileMenurutJenis(fauzy.pengguna, "foto", 0, 2);
+  const h2 = drive.fileMenurutJenis(fauzy.pengguna, "foto", 2, 2);
+  assert.equal(h1.item.length, 2);
+  assert.equal(h1.lagi, true);
+  assert.equal(h1.total, drive.fileMenurutJenis(fauzy.pengguna, "foto", 0, 10_000).item.length);
+  assert.deepEqual([...h1.item, ...h2.item].map((i) => i.id), drive.fileMenurutJenis(fauzy.pengguna, "foto", 0, 4).item.map((i) => i.id));
+  const total = drive.fileMenurutJenis(fauzy.pengguna, "foto", 0, 10_000).item.length;
+  const akhir = drive.fileMenurutJenis(fauzy.pengguna, "foto", total - 1, 2);
+  assert.equal(akhir.item.length, 1);
+  assert.equal(akhir.lagi, false);
+  assert.ok(ids.every((id) => drive.fileMenurutJenis(fauzy.pengguna, "foto", 0, 10_000).item.some((i) => i.id === id)));
+});
+
+test("pratinjau foto: disimpan, ditandai di item, ditolak kalau bukan JPEG/terlalu besar, ikut terhapus", () => {
+  const f = unggahFile(null, "besar.jpg", "jpeg palsu", fauzy);
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+  assert.throws(() => unggah.simpanPratinjau(f.id, new Uint8Array([1, 2, 3, 4]), fauzy), /tidak valid/);
+  assert.throws(() => unggah.simpanPratinjau(f.id, new Uint8Array(3 * 1024 * 1024).fill(0xff), fauzy), /tidak valid/);
+  assert.throws(() => unggah.simpanPratinjau(f.id, jpeg, renasya), (e: { status?: number }) => e.status === 404 || e.status === 403);
+  unggah.simpanPratinjau(f.id, jpeg, fauzy);
+  assert.ok(existsSync(db.jalurPratinjau(f.id)));
+  assert.equal(drive.keKlien(db.itemById(f.id)!).pratinjau, true);
+  drive.keSampah(f.id, fauzy);
+  drive.hapusPermanen(f.id, fauzy);
+  assert.ok(!existsSync(db.jalurPratinjau(f.id)));
 });
